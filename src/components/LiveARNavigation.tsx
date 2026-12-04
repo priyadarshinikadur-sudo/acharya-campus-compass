@@ -24,6 +24,7 @@ import {
   getNodeById,
   type CampusLocation,
 } from "@/data/ait-campus";
+import { getLandmarkPhotoUrl } from "@/data/ait-reference-photos";
 import {
   computeRemainingMeters,
   computeShortestRoute,
@@ -295,9 +296,19 @@ export function LiveARNavigation({
 
   // SCREEN 7: DESTINATION ARRIVAL SCREEN
   if (arrived) {
+    const arrivalPhoto = getLandmarkPhotoUrl(destination.id, referencePhotos);
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background p-4 sm:p-8">
         <div className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
+          {arrivalPhoto && (
+            <div className="relative h-40 w-full overflow-hidden">
+              <img
+                src={arrivalPhoto}
+                alt={`${destination.name} — AIT Chikkamagaluru`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
           <div className="nav-arrival-gradient p-7 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-background/20 backdrop-blur-sm">
               <CheckCircle2 className="h-9 w-9" />
@@ -359,6 +370,11 @@ export function LiveARNavigation({
 
   const wrongNode = wrongPathNodeId ? getNodeById(wrongPathNodeId) : null;
   const wrongLoc = wrongPathNodeId ? getLocationByNodeId(wrongPathNodeId) : undefined;
+  const currentLoc = getLocationByNodeId(currentNodeId);
+  const previewPhotoUrl =
+    (currentLoc ? getLandmarkPhotoUrl(currentLoc.id, referencePhotos) : undefined) ??
+    getLandmarkPhotoUrl("bgs-1", referencePhotos) ??
+    getLandmarkPhotoUrl(destination.id, referencePhotos);
 
   // SCREENS 5 & 6: LIVE AR CAMERA NAVIGATION + WRONG-PATH REROUTING
   return (
@@ -376,7 +392,18 @@ export function LiveARNavigation({
 
       {/* Honest fallback viewport when camera permission is denied or desktop has no webcam */}
       {cameraState !== "live" && (
-        <div className="nav-hero-gradient absolute inset-0 opacity-95" />
+        <div className="nav-hero-gradient absolute inset-0">
+          {previewPhotoUrl && (
+            <>
+              <img
+                src={previewPhotoUrl}
+                alt="AIT campus reference view"
+                className="h-full w-full object-cover opacity-75"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-foreground/55 via-foreground/15 to-foreground/70" />
+            </>
+          )}
+        </div>
       )}
 
       {/* Three.js Perspective 3D AR Pathway Arrows */}
@@ -474,8 +501,9 @@ export function LiveARNavigation({
               <span>No campus photos uploaded — tap to add</span>
             ) : (
               <span>
-                Visual Match: {Math.round(recognition.confidence * 100)}% (
-                {recognition.consensusFrames}/{recognition.requiredFrames} frames)
+                {referencePhotos.length} AIT Photos Indexed • Match{" "}
+                {Math.round(recognition.confidence * 100)}% ({recognition.consensusFrames}/
+                {recognition.requiredFrames})
               </span>
             )}
           </button>
@@ -504,7 +532,7 @@ export function LiveARNavigation({
             <span>
               {cameraState === "starting"
                 ? "Starting rear camera..."
-                : "Camera unavailable — 3D AR guidance preview active"}
+                : "Camera unavailable — AIT reference photo preview active"}
             </span>
           </div>
         )}

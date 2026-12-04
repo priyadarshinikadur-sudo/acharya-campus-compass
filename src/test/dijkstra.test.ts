@@ -10,6 +10,7 @@ import {
   type ReferencePhoto,
   type VisualDescriptor,
 } from "@/lib/visual-recognition";
+import { INITIAL_AIT_REFERENCE_PHOTOS } from "@/data/ait-reference-photos";
 
 describe("AIT Campus Dijkstra Shortest-Path Navigation", () => {
   it("computes the shortest walking path from AIT Main Entrance Gate to Administrative Block", () => {
@@ -104,5 +105,18 @@ describe("AIT Multi-Feature Visual Landmark Recognition", () => {
     expect(r3.consensusFrames).toBe(CONSENSUS_REQUIRED_FRAMES);
     expect(r3.status).toBe("confirmed");
     expect(r3.locationId).toBe("main-entrance");
+  });
+
+  it("distinguishes all 5 uploaded AIT campus reference landmarks without false matches", () => {
+    expect(INITIAL_AIT_REFERENCE_PHOTOS).toHaveLength(5);
+    for (const target of INITIAL_AIT_REFERENCE_PHOTOS) {
+      const session = new LandmarkRecognitionSession();
+      let last = session.evaluateFrame(target.descriptor, INITIAL_AIT_REFERENCE_PHOTOS);
+      last = session.evaluateFrame(target.descriptor, INITIAL_AIT_REFERENCE_PHOTOS);
+      last = session.evaluateFrame(target.descriptor, INITIAL_AIT_REFERENCE_PHOTOS);
+      expect(last.status).toBe("confirmed");
+      expect(last.locationId).toBe(target.locationId);
+      expect(last.confidence).toBeGreaterThan(0.95);
+    }
   });
 });

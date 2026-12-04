@@ -14,12 +14,15 @@ import {
   CAMPUS_LOCATIONS,
   type CampusLocation,
 } from "@/data/ait-campus";
+import { getLandmarkPhotoUrl } from "@/data/ait-reference-photos";
 import type { CampusRoute, TurnDirection } from "@/lib/dijkstra";
+import type { ReferencePhoto } from "@/lib/visual-recognition";
 
 interface RoutePreviewSheetProps {
   originNodeId: string;
   destination: CampusLocation;
   route: CampusRoute | null;
+  referencePhotos: ReferencePhoto[];
   onChangeOriginNode: (nodeId: string) => void;
   onStartARNavigation: () => void;
   onClose: () => void;
@@ -39,14 +42,28 @@ export function RoutePreviewSheet({
   originNodeId,
   destination,
   route,
+  referencePhotos,
   onChangeOriginNode,
   onStartARNavigation,
   onClose,
 }: RoutePreviewSheetProps) {
   const isSamePoint = originNodeId === destination.nodeId;
+  const destinationPhoto = getLandmarkPhotoUrl(destination.id, referencePhotos);
 
   return (
     <div className="nav-glass pointer-events-auto w-full max-w-md overflow-hidden rounded-3xl">
+      {destinationPhoto && (
+        <div className="relative h-28 w-full overflow-hidden border-b border-border/70">
+          <img
+            src={destinationPhoto}
+            alt={`${destination.name} — AIT Chikkamagaluru`}
+            className="h-full w-full object-cover"
+          />
+          <span className="nav-ar-hud absolute bottom-2 left-3 rounded-full px-2.5 py-0.5 text-[10px] font-semibold">
+            Real AIT Campus Photo
+          </span>
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3 border-b border-border/70 p-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">

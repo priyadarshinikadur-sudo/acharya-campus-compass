@@ -39,15 +39,15 @@ export const CONFIDENCE_THRESHOLD = 0.68;
 export const MARGIN_THRESHOLD = 0.035;
 export const CONSENSUS_REQUIRED_FRAMES = 3;
 
-export function loadReferencePhotos(): ReferencePhoto[] {
-  if (typeof window === "undefined") return [];
+export function loadReferencePhotos(defaults: ReferencePhoto[] = []): ReferencePhoto[] {
+  if (typeof window === "undefined") return defaults;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
+    if (raw === null) return defaults;
     const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as ReferencePhoto[]) : [];
+    return Array.isArray(parsed) ? (parsed as ReferencePhoto[]) : defaults;
   } catch {
-    return [];
+    return defaults;
   }
 }
 

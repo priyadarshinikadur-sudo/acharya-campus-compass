@@ -6,6 +6,7 @@ import {
   getNodeById,
   type CampusLocation,
 } from "@/data/ait-campus";
+import { INITIAL_AIT_REFERENCE_PHOTOS } from "@/data/ait-reference-photos";
 import { computeShortestRoute } from "@/lib/dijkstra";
 import {
   loadReferencePhotos,
@@ -32,7 +33,7 @@ export function CampusNavigationApp() {
 
   useEffect(() => {
     setHydrated(true);
-    setReferencePhotos(loadReferencePhotos());
+    setReferencePhotos(loadReferencePhotos(INITIAL_AIT_REFERENCE_PHOTOS));
   }, []);
 
   const selectedDestination = useMemo(
@@ -155,6 +156,7 @@ export function CampusNavigationApp() {
                 originNodeId={currentNodeId}
                 destination={selectedDestination}
                 route={activeRoute}
+                referencePhotos={referencePhotos}
                 onChangeOriginNode={setCurrentNodeId}
                 onStartARNavigation={() => {
                   if (activeRoute && currentNodeId !== selectedDestination.nodeId) {
