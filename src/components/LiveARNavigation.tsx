@@ -376,18 +376,7 @@ export function LiveARNavigation({
 
       {/* Honest fallback viewport when camera permission is denied or desktop has no webcam */}
       {cameraState !== "live" && (
-        <div className="nav-hero-gradient absolute inset-0 opacity-95">
-          <div className="mx-auto mt-56 flex max-w-sm flex-col items-center rounded-2xl bg-foreground/25 px-4 py-2.5 text-center backdrop-blur-sm">
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <Camera className="h-4 w-4 opacity-90" />
-              <span>
-                {cameraState === "starting"
-                  ? "Starting rear camera..."
-                  : "Camera unavailable — showing 3D AR guidance preview"}
-              </span>
-            </div>
-          </div>
-        </div>
+        <div className="nav-hero-gradient absolute inset-0 opacity-95" />
       )}
 
       {/* Three.js Perspective 3D AR Pathway Arrows */}
@@ -501,15 +490,25 @@ export function LiveARNavigation({
       </div>
 
       {/* Floating Destination Marker Badge in upper-center AR view */}
-      {!wrongPathNodeId && (
-        <div className="pointer-events-none relative z-20 mt-4 flex justify-center">
+      <div className="pointer-events-none relative z-20 mt-2 flex flex-col items-center gap-2 px-4">
+        {!wrongPathNodeId && (
           <div className="nav-ar-hud inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold">
             <MapPin className="h-3.5 w-3.5 text-violet" />
             <span>{destination.shortName}</span>
             <span className="font-mono text-teal">~{remainingMeters} m</span>
           </div>
-        </div>
-      )}
+        )}
+        {cameraState !== "live" && (
+          <div className="inline-flex items-center gap-2 rounded-full bg-foreground/28 px-3.5 py-1 text-[11px] font-medium text-ar-foreground backdrop-blur-sm">
+            <Camera className="h-3.5 w-3.5 opacity-90" />
+            <span>
+              {cameraState === "starting"
+                ? "Starting rear camera..."
+                : "Camera unavailable — 3D AR guidance preview active"}
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* Spacer pushing bottom navigation card & test controls to bottom */}
       <div className="flex-1" />
