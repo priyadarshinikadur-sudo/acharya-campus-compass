@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture Decisions
+
+- **Authentic AIT Blueprint Data (`src/data/ait-campus.ts`)**: All 3D campus buildings, coordinates, departments, and navigation graph edges map directly from `AIT_MASTER_PLAN-Model.pdf` with zero fictional buildings or rooms.
+- **Client-Only Three.js Rendering**: `CampusMap3D` and `ARArrowOverlay3D` are lazy-loaded client-side after hydration so TanStack Start SSR never executes WebGL or browser-only APIs.
+- **Multi-Frame Visual Recognition (`src/lib/visual-recognition.ts`)**: Reference photographs are stored locally in `localStorage` with 60D color/edge/structure descriptors and require multi-frame consensus before confirming a campus position.
